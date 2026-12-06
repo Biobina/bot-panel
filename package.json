@@ -1,0 +1,13 @@
+{
+  "name": "bot-panel-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight persistent API server for bot-panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
