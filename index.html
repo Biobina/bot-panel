@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BotForge — Dashboard & Bot Panel</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .card { max-width: 720px; margin: 0 auto 20px; background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+    input, select, button { width: 100%; padding: 10px; margin: 8px 0 14px; border-radius: 8px; border: 1px solid #475569; font-size: 15px; box-sizing: border-box; }
+    input, select { background: #0f172a; color: #f8fafc; }
+    button { background: #22c55e; color: #052e16; font-weight: bold; border: none; cursor: pointer; }
+    button.secondary { background: #38bdf8; color: #082f49; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #334155; font-size: 13px; margin-bottom: 10px; }
+    .log { background: #090d16; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 13px; min-height: 60px; white-space: pre-wrap; }
+    .row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .row input[type="checkbox"] { width: auto; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const STORAGE_KEY = "botforge_panels_v1";
+
+    function getSubdomain() {
+      const host = window.location.hostname.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("panel")) return params.get("panel").toLowerCase().trim();
+      if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".vercel.app")) return null;
+      const parts = host.split(".");
+      if (parts.length > 2 && parts[0] !== "www") return parts[0];
+      return null;
+    }
+
+    function loadAllPanels() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAllPanels(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function renderPublicPanel(sub) {
+      const panels = loadAllPanels();
+      const cfg = panels[sub];
+      const app = document.getElementById("app");
+
+      if (!cfg || !cfg.enabled) {
+        app.innerHTML = `
+          <div class="card">
+            <span class="badge">Subdomen: ${sub}</span>
+            <h2>Bot Panel nije aktivan</h2>
+            <p>Za ovaj subdomen trenutno nema uključenog javnog Bot Panela ili nije sačuvan u Dashboard-u.</p>
+            <button class="secondary" onclick="window.location.href = window.location.pathname">Otvori Bot Dashboard</button>
+          </div>
+        `;
+        return;
+      }
+
+      const actionsHtml = cfg.actions.map((act, idx) => `
+        <button onclick="runPanelAction('${sub}', ${idx})">Pokreni: ${act}</button>
+      `).join("");
+
+      app.innerHTML = `
+        <div class="card">
+          <span class="badge">Javni Bot Panel • ${sub}</span>
+          <h2>${cfg.botName || sub}</h2>
+          <p>${cfg.description || "Javni kontrolni panel bota."}</p>
+          <div>${actionsHtml || "<p>Nema dozvoljenih akcija.</p>"}</div>
+          <h3>Status / Log</h3>
+          <div id="panel-log" class="log">Spreman za komande...</div>
+          <br />
+          <button class="secondary" onclick="window.location.href = window.location.pathname">Nazad na Bot Dashboard</button>
+        </div>
+      `;
+    }
+
+    function runPanelAction(sub, idx) {
+      const cfg = loadAllPanels()[sub];
+      const logEl = document.getElementById("panel-log");
+      if (!cfg || !cfg.enabled) return;
+      const actionName = cfg.actions[idx] || "Akcija";
+      const time = new Date().toLocaleTimeString();
+      logEl.textContent += `\n[${time}] Izvršeno "${actionName}" za bot panel "${sub}".`;
+    }
+
+    function renderDashboard() {
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="card">
+          <span class="badge">Kreator • Bot Dashboard</span>
+          <h2>Podešavanje javnog Bot Panela</h2>
+
+          <label>Subdomen bota (mala slova, bez razmaka)</label>
+          <input id="sub-input" type="text" placeholder="npr. moj-bot" />
+
+          <label>Naziv bota za javni panel</label>
+          <input id="name-input" type="text" placeholder="npr. Moj Pomocnik Bot" />
+
+          <label>Kratak opis na panelu</label>
+          <input id="desc-input" type="text" placeholder="Šta posetioci mogu da pokrenu na ovom panelu" />
+
+          <div class="row">
+            <input id="enabled-input" type="checkbox" checked />
+            <label for="enabled-input" style="margin:0;">Omogući javni Bot Panel (potrebno da bi panel radio)</label>
+          </div>
+
+          <label>Dozvoljene akcije / moduli na javnom panelu</label>
+          <div class="row">
+            <input id="act-ping" type="checkbox" checked />
+            <label for="act-ping" style="margin:0;">Provera statusa (Ping)</label>
+          </div>
+          <div class="row">
+            <input id="act-sync" type="checkbox" checked />
+            <label for="act-sync" style="margin:0;">Sinhronizacija flow-a</label>
+          </div>
+          <div class="row">
+            <input id="act-notify" type="checkbox" />
+            <label for="act-notify" style="margin:0;">Slanje obaveštenja</label>
+          </div>
+
+          <button onclick="saveDashboard()">Sačuvaj i omogući Bot Panel</button>
+          <button class="secondary" onclick="openPreviewPanel()">Otvori javni Bot Panel za uneti subdomen</button>
+          <div id="dash-status" class="log">Unesi subdomen i klikni "Sačuvaj i omogući Bot Panel".</div>
+        </div>
+      `;
+    }
+
+    function saveDashboard() {
+      const rawSub = document.getElementById("sub-input").value.toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
+      const statusEl = document.getElementById("dash-status");
+      if (!rawSub) {
+        statusEl.textContent = "Greška: Unesi ispravan subdomen (npr. moj-bot).";
+        return;
+      }
+
+      const actions = [];
+      if (document.getElementById("act-ping").checked) actions.push("Provera statusa (Ping)");
+      if (document.getElementById("act-sync").checked) actions.push("Sinhronizacija flow-a");
+      if (document.getElementById("act-notify").checked) actions.push("Slanje obaveštenja");
+
+      const panels = loadAllPanels();
+      panels[rawSub] = {
+        enabled: document.getElementById("enabled-input").checked,
+        botName: document.getElementById("name-input").value.trim() || rawSub,
+        description: document.getElementById("desc-input").value.trim(),
+        actions
+      };
+      saveAllPanels(panels);
+
+      const panelUrl = `${window.location.origin}${window.location.pathname}?panel=${encodeURIComponent(rawSub)}`;
+      statusEl.textContent = `Sačuvano za "${rawSub}".\nTest link panela: ${panelUrl}\n(Na sopstvenom domenu sa wildcard DNS-om: https://${rawSub}.tvojdomen.com/)`;
+    }
+
+    function openPreviewPanel() {
+      const rawSub = document.getElementById("sub-input").value.toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
+      if (!rawSub) return;
+      window.location.href = `${window.location.pathname}?panel=${encodeURIComponent(rawSub)}`;
+    }
+
+    const activeSub = getSubdomain();
+    if (activeSub) {
+      renderPublicPanel(activeSub);
+    } else {
+      renderDashboard();
+    }
+  </script>
+</body>
+</html>
