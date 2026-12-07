@@ -1,174 +1,124 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BotForge — Dashboard & Bot Panel</title>
+  <meta name="theme-color" content="#10131c" />
+  <title>BotPanel — Your BotForge bots, in one place</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .card { max-width: 720px; margin: 0 auto 20px; background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
-    input, select, button { width: 100%; padding: 10px; margin: 8px 0 14px; border-radius: 8px; border: 1px solid #475569; font-size: 15px; box-sizing: border-box; }
-    input, select { background: #0f172a; color: #f8fafc; }
-    button { background: #22c55e; color: #052e16; font-weight: bold; border: none; cursor: pointer; }
-    button.secondary { background: #38bdf8; color: #082f49; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #334155; font-size: 13px; margin-bottom: 10px; }
-    .log { background: #090d16; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 13px; min-height: 60px; white-space: pre-wrap; }
-    .row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
-    .row input[type="checkbox"] { width: auto; margin: 0; }
+    :root{color-scheme:dark;--bg:#10131c;--panel:#171b27;--panel2:#1d2332;--line:#2c3447;--text:#f4f6fb;--muted:#9ba6bc;--purple:#9b83ff;--green:#57d6a0;--red:#ff7f8a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#302750 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:28px 24px 70px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:62px}.brand{display:flex;gap:12px;align-items:center;font-size:19px;font-weight:750;letter-spacing:-.4px}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#b6a4ff,#7356ef);display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 6px 24px #755cf344}.top a{color:var(--muted);text-decoration:none}.hero{max-width:760px;margin:0 auto 34px;text-align:center}.eyebrow{display:inline-flex;gap:8px;align-items:center;color:#c1b6ff;background:#8064ff1c;border:1px solid #8064ff48;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;letter-spacing:.04em}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-.055em;margin:19px 0 15px}.gradient{background:linear-gradient(100deg,#b7a3ff,#77dcb6);color:transparent;background-clip:text}.hero p{color:var(--muted);font-size:17px;max-width:600px;margin:0 auto}.grid{display:grid;grid-template-columns:1fr .85fr;gap:18px;align-items:start}.card{background:linear-gradient(145deg,#191e2a,#151925);border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 16px 50px #0002}.card h2{margin:0 0 5px;font-size:19px;letter-spacing:-.025em}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}.label{display:block;color:#d4d9e5;font-size:13px;font-weight:600;margin:15px 0 7px}input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#10141e;color:var(--text);padding:11px 12px;outline:none}input:focus,textarea:focus{border-color:#8f78ff;box-shadow:0 0 0 3px #8f78ff22}textarea{resize:vertical;min-height:84px}.row{display:flex;gap:9px;align-items:center}.row input{flex:1}.btn{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(100deg,#9b83ff,#8068f0);color:white;font-weight:700;white-space:nowrap}.btn:hover{filter:brightness(1.09)}.btn.secondary{background:#252c3c;border:1px solid #394258;color:#e3e7f0}.btn.small{padding:8px 11px;font-size:13px}.btn.danger{background:#3a222b;border:1px solid #69333e;color:#ffabb2}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}.notice{border-radius:10px;padding:11px 12px;margin-top:13px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:#222839;color:#d8deeb}.notice.ok{background:#12352c;color:#a6f1d0}.notice.error{background:#3b2028;color:#ffb5bd}.toolbar{display:flex;gap:8px;align-items:center}.bot-list{display:grid;gap:9px;margin-top:16px}.bot{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:#121722;border-radius:12px;padding:12px}.avatar{height:40px;width:40px;border-radius:12px;background:#29233e;color:#c2b4ff;display:grid;place-items:center;font-size:18px;font-weight:700;flex:none}.bot-main{min-width:0;flex:1}.bot-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bot-meta{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis}.status{font-size:11px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:#c5ccda;white-space:nowrap}.status.running{color:#7ee5b7;border-color:#286a51;background:#143127}.empty{color:var(--muted);text-align:center;padding:25px 10px;border:1px dashed #353d51;border-radius:12px;font-size:13px}.hidden{display:none!important}.share{display:flex;gap:8px;margin-top:9px}.share input{font-size:12px}.feature-list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}.feature-list li{display:flex;gap:10px;color:#c2cada;font-size:13px}.check{color:var(--green);font-weight:bold}.foot{color:#737f95;text-align:center;font-size:12px;margin-top:28px}.public{max-width:680px;margin:9vh auto 0}.public .card{padding:32px}.public .hero-title{font-size:38px;letter-spacing:-.04em;margin:8px 0}.public .bot-meta{white-space:normal;overflow:visible}.invite{display:inline-flex;margin-top:20px;text-decoration:none}.pill{font-size:12px;color:#aab5c9}
+    @media(max-width:780px){.shell{padding:20px 15px 45px}.top{margin-bottom:42px}.grid{grid-template-columns:1fr}.hero{margin-bottom:25px}.hero p{font-size:15px}.toolbar{flex-direction:column;align-items:stretch}.toolbar .row{width:100%}.toolbar button{width:100%}.bot{flex-wrap:wrap}.bot-actions{width:100%;display:flex;justify-content:flex-end;gap:6px}}
   </style>
 </head>
-<body>
-  <div id="app"></div>
-
-  <script>
-    const STORAGE_KEY = "botforge_panels_v1";
-
-    function getSubdomain() {
-      const host = window.location.hostname.toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("panel")) return params.get("panel").toLowerCase().trim();
-      if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".vercel.app")) return null;
-      const parts = host.split(".");
-      if (parts.length > 2 && parts[0] !== "www") return parts[0];
-      return null;
+<body><div id="app"></div>
+<script>
+  const app = document.getElementById('app');
+  let apiBase = localStorage.getItem('botpanel_api_base') || location.origin;
+  let apiKey = '';
+  let bots = [];
+  let lastPanelToken = '';
+  const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const get = (obj, ...keys) => { for (const k of keys) if (obj && obj[k] !== undefined && obj[k] !== null) return obj[k]; return ''; };
+  function baseLayout(){
+    app.innerHTML = `<main class="shell"><header class="top"><div class="brand"><div class="mark">✦</div>BotPanel</div><a href="https://botforge.zite.so/developers" target="_blank" rel="noreferrer">BotForge API docs ↗</a></header>
+      <section class="hero"><span class="eyebrow">✦ &nbsp; BUILT FOR BOTFORGE</span><h1>Your bots.<br><span class="gradient">One shareable home.</span></h1><p>Connect bots you already created on BotForge, check their status, control them, and publish a clean public page with a Discord invite.</p></section>
+      <section class="grid"><div class="card"><h2>Connect to BotForge</h2><p class="sub">Use an API key from your BotForge profile → API keys. Your key is kept only in this page's memory and sent through this panel's server proxy.</p>
+        <label class="label" for="api-base">Panel API address</label><input id="api-base" value="${esc(apiBase)}" placeholder="https://your-panel-api.example.com" />
+        <label class="label" for="api-key">BotForge API key</label><div class="row"><input id="api-key" type="password" autocomplete="off" placeholder="Paste your BotForge key"/><button class="btn" id="connect">Connect</button></div><p class="hint">Use a key with read access; enable control only if you want start/stop/restart. Never put the key in a public panel or shared link.</p><div id="connection-message"></div>
+        <div id="bots-area" class="hidden"><div class="toolbar" style="margin-top:20px"><div style="flex:1"><h2 style="margin:0">Your BotForge bots</h2><p class="sub" style="margin:3px 0 0">Choose a bot to view status or publish its public panel.</p></div><button id="refresh" class="btn secondary small">Refresh</button></div><div id="bot-list" class="bot-list"></div></div>
+      </div>
+      <aside class="card"><h2>Public bot page</h2><p class="sub">A simple page anyone can visit to learn about your bot and add it to their Discord server.</p><ul class="feature-list"><li><span class="check">✓</span> Link a bot already created on BotForge</li><li><span class="check">✓</span> Share a stable public BotPanel link</li><li><span class="check">✓</span> Add your Discord bot invite</li><li><span class="check">✓</span> Check status and control privately from here</li></ul><div id="selected-bot" class="notice">Connect your BotForge account to get started.</div>
+        <div id="publish-form" class="hidden"><label class="label" for="public-name">Public bot name</label><input id="public-name" maxlength="80" placeholder="My Discord bot"/><label class="label" for="public-description">Description</label><textarea id="public-description" maxlength="400" placeholder="What does your bot do?"></textarea><label class="label" for="invite-url">Discord bot invite URL (optional)</label><input id="invite-url" placeholder="https://discord.com/oauth2/authorize?..."/><button class="btn" id="publish" style="width:100%;margin-top:14px">Create public bot page</button><div id="publish-message"></div></div>
+        <div id="share-area" class="hidden"></div>
+      </aside></section><p class="foot">BotPanel connects to BotForge's published API. Your BotForge API key is never embedded in public pages.</p></main>`;
+    document.getElementById('api-base').addEventListener('change', e => { apiBase = e.target.value.trim().replace(/\/$/,''); localStorage.setItem('botpanel_api_base',apiBase); });
+    document.getElementById('connect').onclick = connect;
+    document.getElementById('refresh').onclick = loadBots;
+    document.getElementById('publish').onclick = publishPanel;
+  }
+  async function proxy(operation, botId=''){
+    const response = await fetch(`${apiBase}/api/botforge`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operation,botId,apiKey})});
+    const data = await response.json().catch(()=>({error:'Invalid response from panel server'}));
+    if(!response.ok) throw new Error(data.message || data.error || `Request failed (${response.status})`);
+    return data;
+  }
+  function unwrapList(data){
+    if(Array.isArray(data)) return data;
+    for(const k of ['bots','items','data','results']) if(Array.isArray(data?.[k])) return data[k];
+    return [];
+  }
+  async function connect(){
+    apiBase = document.getElementById('api-base').value.trim().replace(/\/$/,'');
+    localStorage.setItem('botpanel_api_base',apiBase);
+    apiKey = document.getElementById('api-key').value.trim();
+    const msg = document.getElementById('connection-message');
+    if(!apiKey){msg.innerHTML='<div class="notice error">Paste your BotForge API key first.</div>';return;}
+    msg.innerHTML='<div class="notice">Connecting securely…</div>';
+    try{await loadBots();document.getElementById('api-key').value='';msg.innerHTML='<div class="notice ok">Connected. Key is held in memory only; refreshing this page clears it.</div>';}
+    catch(e){apiKey='';msg.innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}
+  }
+  async function loadBots(){
+    const data=await proxy('list'); bots=unwrapList(data);
+    document.getElementById('bots-area').classList.remove('hidden');
+    renderBots();
+  }
+  function botId(bot){return String(get(bot,'id','botId','bot_id'));}
+  function renderBots(){
+    const el=document.getElementById('bot-list');
+    if(!bots.length){el.innerHTML='<div class="empty">No bots were returned. Confirm this API key has read access and that your BotForge account has bots.</div>';return;}
+    el.innerHTML=bots.map((bot,i)=>{
+      const id=botId(bot), name=get(bot,'name','botName','bot_name')||`Bot ${i+1}`;
+      const status=String(get(bot,'status','state')||'unknown').toLowerCase();
+      return `<article class="bot"><div class="avatar">${esc(String(name).slice(0,1).toUpperCase())}</div><div class="bot-main"><div class="bot-name">${esc(name)}</div><div class="bot-meta">${esc(id)} · ${esc(status)}</div></div><span class="status ${status==='running'||status==='online'?'running':''}">${esc(status)}</span><div class="bot-actions"><button class="btn secondary small" data-action="details" data-index="${i}">Details</button> <button class="btn small" data-action="select" data-index="${i}">Publish</button></div></article>`;
+    }).join('');
+    el.querySelectorAll('button').forEach(button=>button.onclick=()=>onBotAction(button.dataset.action,Number(button.dataset.index)));
+  }
+  async function onBotAction(action,index){
+    const bot=bots[index]; if(!bot)return;
+    const id=botId(bot); const selected=document.getElementById('selected-bot');
+    if(action==='select'){
+      selected.innerHTML=`Selected: <b>${esc(get(bot,'name','botName')||id)}</b> <span class="pill">(${esc(id)})</span>`;
+      document.getElementById('publish-form').classList.remove('hidden');
+      document.getElementById('public-name').value=get(bot,'name','botName')||'';
+      document.getElementById('public-description').value=get(bot,'description')||'';
+      document.getElementById('publish-form').dataset.botId=id;
+      return;
     }
-
-    function loadAllPanels() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveAllPanels(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    }
-
-    function renderPublicPanel(sub) {
-      const panels = loadAllPanels();
-      const cfg = panels[sub];
-      const app = document.getElementById("app");
-
-      if (!cfg || !cfg.enabled) {
-        app.innerHTML = `
-          <div class="card">
-            <span class="badge">Subdomen: ${sub}</span>
-            <h2>Bot Panel nije aktivan</h2>
-            <p>Za ovaj subdomen trenutno nema uključenog javnog Bot Panela ili nije sačuvan u Dashboard-u.</p>
-            <button class="secondary" onclick="window.location.href = window.location.pathname">Otvori Bot Dashboard</button>
-          </div>
-        `;
-        return;
-      }
-
-      const actionsHtml = cfg.actions.map((act, idx) => `
-        <button onclick="runPanelAction('${sub}', ${idx})">Pokreni: ${act}</button>
-      `).join("");
-
-      app.innerHTML = `
-        <div class="card">
-          <span class="badge">Javni Bot Panel • ${sub}</span>
-          <h2>${cfg.botName || sub}</h2>
-          <p>${cfg.description || "Javni kontrolni panel bota."}</p>
-          <div>${actionsHtml || "<p>Nema dozvoljenih akcija.</p>"}</div>
-          <h3>Status / Log</h3>
-          <div id="panel-log" class="log">Spreman za komande...</div>
-          <br />
-          <button class="secondary" onclick="window.location.href = window.location.pathname">Nazad na Bot Dashboard</button>
-        </div>
-      `;
-    }
-
-    function runPanelAction(sub, idx) {
-      const cfg = loadAllPanels()[sub];
-      const logEl = document.getElementById("panel-log");
-      if (!cfg || !cfg.enabled) return;
-      const actionName = cfg.actions[idx] || "Akcija";
-      const time = new Date().toLocaleTimeString();
-      logEl.textContent += `\n[${time}] Izvršeno "${actionName}" za bot panel "${sub}".`;
-    }
-
-    function renderDashboard() {
-      const app = document.getElementById("app");
-      app.innerHTML = `
-        <div class="card">
-          <span class="badge">Kreator • Bot Dashboard</span>
-          <h2>Podešavanje javnog Bot Panela</h2>
-
-          <label>Subdomen bota (mala slova, bez razmaka)</label>
-          <input id="sub-input" type="text" placeholder="npr. moj-bot" />
-
-          <label>Naziv bota za javni panel</label>
-          <input id="name-input" type="text" placeholder="npr. Moj Pomocnik Bot" />
-
-          <label>Kratak opis na panelu</label>
-          <input id="desc-input" type="text" placeholder="Šta posetioci mogu da pokrenu na ovom panelu" />
-
-          <div class="row">
-            <input id="enabled-input" type="checkbox" checked />
-            <label for="enabled-input" style="margin:0;">Omogući javni Bot Panel (potrebno da bi panel radio)</label>
-          </div>
-
-          <label>Dozvoljene akcije / moduli na javnom panelu</label>
-          <div class="row">
-            <input id="act-ping" type="checkbox" checked />
-            <label for="act-ping" style="margin:0;">Provera statusa (Ping)</label>
-          </div>
-          <div class="row">
-            <input id="act-sync" type="checkbox" checked />
-            <label for="act-sync" style="margin:0;">Sinhronizacija flow-a</label>
-          </div>
-          <div class="row">
-            <input id="act-notify" type="checkbox" />
-            <label for="act-notify" style="margin:0;">Slanje obaveštenja</label>
-          </div>
-
-          <button onclick="saveDashboard()">Sačuvaj i omogući Bot Panel</button>
-          <button class="secondary" onclick="openPreviewPanel()">Otvori javni Bot Panel za uneti subdomen</button>
-          <div id="dash-status" class="log">Unesi subdomen i klikni "Sačuvaj i omogući Bot Panel".</div>
-        </div>
-      `;
-    }
-
-    function saveDashboard() {
-      const rawSub = document.getElementById("sub-input").value.toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
-      const statusEl = document.getElementById("dash-status");
-      if (!rawSub) {
-        statusEl.textContent = "Greška: Unesi ispravan subdomen (npr. moj-bot).";
-        return;
-      }
-
-      const actions = [];
-      if (document.getElementById("act-ping").checked) actions.push("Provera statusa (Ping)");
-      if (document.getElementById("act-sync").checked) actions.push("Sinhronizacija flow-a");
-      if (document.getElementById("act-notify").checked) actions.push("Slanje obaveštenja");
-
-      const panels = loadAllPanels();
-      panels[rawSub] = {
-        enabled: document.getElementById("enabled-input").checked,
-        botName: document.getElementById("name-input").value.trim() || rawSub,
-        description: document.getElementById("desc-input").value.trim(),
-        actions
-      };
-      saveAllPanels(panels);
-
-      const panelUrl = `${window.location.origin}${window.location.pathname}?panel=${encodeURIComponent(rawSub)}`;
-      statusEl.textContent = `Sačuvano za "${rawSub}".\nTest link panela: ${panelUrl}\n(Na sopstvenom domenu sa wildcard DNS-om: https://${rawSub}.tvojdomen.com/)`;
-    }
-
-    function openPreviewPanel() {
-      const rawSub = document.getElementById("sub-input").value.toLowerCase().trim().replace(/[^a-z0-9-]/g, "");
-      if (!rawSub) return;
-      window.location.href = `${window.location.pathname}?panel=${encodeURIComponent(rawSub)}`;
-    }
-
-    const activeSub = getSubdomain();
-    if (activeSub) {
-      renderPublicPanel(activeSub);
-    } else {
-      renderDashboard();
-    }
-  </script>
-</body>
-</html>
+    try{
+      const detail=await proxy('detail',id);
+      selected.textContent=JSON.stringify(detail,null,2);
+      const state=String(get(detail,'status','state')||'').toLowerCase();
+      const controls=document.createElement('div');controls.className='toolbar';controls.style.marginTop='10px';
+      for(const op of ['start','stop','restart']){const b=document.createElement('button');b.className='btn secondary small';b.textContent=op[0].toUpperCase()+op.slice(1);b.onclick=async()=>{b.disabled=true;try{const result=await proxy(op,id);selected.textContent=JSON.stringify(result,null,2);}catch(e){selected.textContent=e.message;}finally{b.disabled=false;}};controls.appendChild(b);}
+      selected.after(controls);
+    }catch(e){selected.textContent=e.message;}
+  }
+  async function publishPanel(){
+    const form=document.getElementById('publish-form');const botforgeBotId=form.dataset.botId;
+    const message=document.getElementById('publish-message');
+    const body={botforgeBotId,name:document.getElementById('public-name').value.trim(),description:document.getElementById('public-description').value.trim(),inviteUrl:document.getElementById('invite-url').value.trim()};
+    message.innerHTML='<div class="notice">Publishing…</div>';
+    try{
+      const response=await fetch(`${apiBase}/api/panels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not publish page');
+      lastPanelToken=data.editToken;
+      const shareUrl=new URL(data.url,apiBase).toString();
+      const share=document.getElementById('share-area');share.classList.remove('hidden');
+      share.innerHTML=`<div class="notice ok">Public page created. Save the private edit token below; it is shown only once.</div><label class="label">Share this public page</label><div class="share"><input readonly value="${esc(shareUrl)}" id="share-url"/><button class="btn secondary small" id="copy-share">Copy</button></div><label class="label">Private edit token — keep it secret</label><div class="share"><input readonly type="password" value="${esc(lastPanelToken)}" id="edit-token"/><button class="btn secondary small" id="reveal-token">Show</button></div>`;
+      document.getElementById('copy-share').onclick=()=>navigator.clipboard.writeText(shareUrl);
+      document.getElementById('reveal-token').onclick=e=>{const input=document.getElementById('edit-token');input.type=input.type==='password'?'text':'password';e.target.textContent=input.type==='password'?'Show':'Hide';};
+      message.innerHTML='';
+    }catch(e){message.innerHTML=`<div class="notice error">${esc(e.message)}</div>`;}
+  }
+  async function renderPublic(slug){
+    app.innerHTML='<main class="public"><div class="card">Loading public bot page…</div></main>';
+    try{
+      const response=await fetch(`${location.origin}/api/panels/${encodeURIComponent(slug)}`);
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'Panel not found');
+      app.innerHTML=`<main class="public"><header class="top" style="margin-bottom:28px"><div class="brand"><div class="mark">✦</div>BotPanel</div><a href="/">Create your own ↗</a></header><section class="card"><span class="eyebrow">PUBLIC BOT PAGE</span><h1 class="hero-title">${esc(data.name)}</h1><p class="bot-meta">${esc(data.description||'A Discord bot built with BotForge.')}</p><p class="pill" style="margin-top:20px">Created with <a href="https://botforge.zite.so" style="color:#b9a8ff">BotForge</a></p>${data.inviteUrl?`<a class="btn invite" href="${esc(data.inviteUrl)}" target="_blank" rel="noopener noreferrer">Add to Discord ↗</a>`:'<p class="hint">The bot owner has not added an invite link yet.</p>'}</section><p class="foot">Public profile · Bot management stays private to the bot owner</p></main>`;
+    }catch(e){app.innerHTML=`<main class="public"><div class="card"><h2>Bot page unavailable</h2><p class="sub">${esc(e.message)}</p><a href="/" style="color:#b9a8ff">Go to BotPanel</a></div></main>`;}
+  }
+  const match=location.pathname.match(/^\/b\/([a-f0-9]{14})\/?$/);
+  if(match) renderPublic(match[1]); else baseLayout();
+</script></body></html>
